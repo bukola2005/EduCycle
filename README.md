@@ -1,5 +1,4 @@
 # EduCycle
-
 **Find where education resources are leaking, and where reusable learning kits help most.**
 
 10Alytics Global Hackathon 2026 · Education track · SDG 12 (Responsible Consumption and Production)
