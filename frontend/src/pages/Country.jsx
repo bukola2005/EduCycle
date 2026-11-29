@@ -216,7 +216,10 @@ export default function Country() {
               <p className="eyebrow">Suggested focus</p>
               <h3>{d.suggested_action}</h3>
               <p className="small">Every kit includes a short lesson on reducing waste, reuse and repair (SDG 12). This is a suggestion to investigate, not a prescription.</p>
-              <div><Link to="/planner" className="btn solid" style={{ marginTop: 6 }}>Plan kits for {d.name}</Link></div>
+              <div className="btn-row" style={{ marginTop: 6 }}>
+                <Link to={`/country/${d.code}/brief`} className="btn solid">Download policy brief</Link>
+                <Link to="/planner" className="btn">Plan kits</Link>
+              </div>
             </div>
             {fc && (
               <div className="stat-panel">

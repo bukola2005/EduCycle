@@ -7,6 +7,7 @@ import MapPage from "./pages/MapPage";
 import Country from "./pages/Country";
 import Planner from "./pages/Planner";
 import Method from "./pages/Method";
+import Brief from "./pages/Brief";
 import { Contact, Faq, Governments, HowWeWork, OurData, OurStory, Partners, Solutions, Stories } from "./pages/Info";
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/map" element={<MapPage />} />
           <Route path="/country/:code" element={<Country />} />
+          <Route path="/country/:code/brief" element={<Brief />} />
           <Route path="/planner" element={<Planner />} />
           <Route path="/method" element={<Method />} />
           <Route path="/how-we-work" element={<HowWeWork />} />
