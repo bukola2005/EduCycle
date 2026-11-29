@@ -59,7 +59,7 @@ The raw files are in [`data/raw/`](data/raw). Missing data is shown as missing, 
 | Part | Tools |
 |---|---|
 | Frontend | React, Vite, Recharts, react-simple-maps |
-| Backend | Python, Django, PostgreSQL (in progress) |
+| Backend | Python, FastAPI, PostgreSQL (in progress) |
 | Data analysis | pandas, NumPy, scikit-learn |
 | Hosting | Vercel |
 

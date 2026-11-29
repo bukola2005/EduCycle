@@ -9,10 +9,10 @@ npm run dev        # opens http://localhost:5173
 
 ## Data
 - **Now:** the app uses mock JSON in `src/mock/`, built from the 4 hackathon CSVs in `data/raw/`
-  by `python data/make_mock.py` (needs pandas, numpy, pycountry). The numbers are real; the
+  by `python data/make_mock.py` (needs pandas, numpy, pycountry). They follow the updated frontend/backend brief. The numbers are real; the
   scoring is a placeholder until the backend is ready.
-- **When the Django API is ready:** copy `.env.example` to `.env`, set
-  `VITE_API_URL=http://localhost:8000` and restart. All API calls live in `src/api/client.js`.
+- **When the FastAPI backend is running:** copy `.env.example` to `.env`, set
+  `VITE_API_URL=http://127.0.0.1:8000` and restart. All API calls live in `src/api/client.js`.
 
 ## Pages
 | Route | Page | Inspired by |
