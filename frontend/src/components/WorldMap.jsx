@@ -51,7 +51,7 @@ function WorldMap({ countries, metric = "priority", onSelect, height = 460, inte
       </ComposableMap>
       {tip && (
         <div className="map-tip" style={{ left: tip.x, top: tip.y }}>
-          <b>{tip.name}</b> · {tip.score == null ? "No data" : `${tip.score} / 100`}
+          <b>{tip.name}</b> · {tip.score == null ? "No data" : `worse than ${tip.score}% of countries`}
         </div>
       )}
     </div>

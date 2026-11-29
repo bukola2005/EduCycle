@@ -143,14 +143,20 @@ export default function Country() {
   const nav = useNavigate();
   const all = useLoad(getCountries, []);
   const c = useLoad(() => getCountry(code), [code]);
+  if (c.error?.status === 404) return (
+    <section className="section"><div className="wrap stack">
+      <h1>Country not found</h1>
+      <p className="lede">We have no data for the code "{String(code).toUpperCase()}". Pick a country from the list below or search the map.</p>
+      <div><Link to="/map" className="btn solid">Open the map</Link></div>
+    </div></section>
+  );
   if (!all.data || !c.data) return <Loading error={all.error || c.error} />;
   const d = c.data;
   const m = d.metrics;
   const gb = [...d.girls_vs_boys].reverse();
-  const pri = gb.find((r) => r.primary_girls != null && r.primary_boys != null);
   const sec = gb.find((r) => r.secondary_girls != null && r.secondary_boys != null);
   const fc = d.forecast_2030;
-  const LABELS = { no_formal_pct: "share with no formal education", lays: "learning-adjusted years of school", out_of_school: "out-of-school children", girls_vs_boys: "girls vs boys enrolment" };
+  const LABELS = { no_formal_pct: "share with no formal education", lays: "learning-adjusted years of school", out_of_school: "out-of-school children", secondary_enrolment: "secondary enrolment for girls and boys" };
 
   return (
     <>
@@ -161,23 +167,23 @@ export default function Country() {
           </select>
           <h1>{d.name}</h1>
           <p className="lede">
-            Group: <b>{d.group}</b> · Data confidence <span className={`badge ${d.confidence}`}>{d.confidence}</span>
+            {d.group && <>Group: <b>{d.group}</b> · </>}Data confidence <span className={`badge ${d.confidence}`}>{d.confidence}</span>
           </p>
           <div className="score-cards">
             <div className="score-card" style={{ "--c": "var(--ink)" }}>
               <span className="muted">Priority</span><span className="big">{d.priority}</span>
               <div className="meter"><i style={{ width: `${d.priority}%` }} /></div>
-              <span className="small muted">out of 100. Higher means act sooner.</span>
+              <span className="small muted">Worse than {d.priority}% of countries we rank. Higher means act sooner.</span>
             </div>
             <div className="score-card" style={{ "--c": "var(--access)" }}>
               <span className="muted">Access leak</span><span className="big">{d.access_score ?? "–"}</span>
               <div className="meter"><i style={{ width: `${d.access_score ?? 0}%` }} /></div>
-              <span className="small muted">{m.no_formal_pct ? `${m.no_formal_pct.value}% with no formal education (${m.no_formal_pct.year})` : "No access data"}</span>
+              <span className="small muted">{d.access_score != null && `Worse than ${d.access_score}% of countries. `}{m.no_formal_pct ? `${m.no_formal_pct.value}% with no formal education (${m.no_formal_pct.year}).` : "No formal-education data."}</span>
             </div>
             <div className="score-card" style={{ "--c": "var(--learning)" }}>
               <span className="muted">Learning leak</span><span className="big">{d.learning_score ?? "–"}</span>
               <div className="meter"><i style={{ width: `${d.learning_score ?? 0}%` }} /></div>
-              <span className="small muted">{m.lays ? `${m.lays.value} learning-adjusted years (${m.lays.year})` : "No learning data"}</span>
+              <span className="small muted">{d.learning_score != null && `Worse than ${d.learning_score}% of countries. `}{m.lays ? `${m.lays.value} learning-adjusted years (${m.lays.year}).` : "No learning data."}</span>
             </div>
           </div>
         </div>
@@ -188,21 +194,19 @@ export default function Country() {
           <div className="stack" style={{ gap: 22 }}>
             <p className="eyebrow">Girls vs boys</p>
             <h2 style={{ fontSize: "1.6rem" }}>Who is being left behind?</h2>
-            {pri || sec || m.out_of_school ? (
+            {sec || m.out_of_school ? (
               <div className="compare">
-                {pri && <CompareBars title="In primary school (net enrolment)" girls={pri.primary_girls} boys={pri.primary_boys} year={pri.year} />}
-                {sec && <CompareBars title="In secondary school (net enrolment)" girls={sec.secondary_girls} boys={sec.secondary_boys} year={sec.year} />}
+                {sec && <CompareBars title="In secondary school (net enrolment rate)" girls={sec.secondary_girls} boys={sec.secondary_boys} year={sec.year} />}
                 {m.out_of_school && (
                   <CompareBars title="Out of school" unit="n" girls={m.out_of_school.girls} boys={m.out_of_school.boys}
                     max={Math.max(m.out_of_school.girls, m.out_of_school.boys)} year={m.out_of_school.year} />
                 )}
               </div>
             ) : <p className="note">No girls vs boys data for {d.name} in our datasets.</p>}
-            {pri && sec && (
+            {sec && (
               <p className="small muted">
-                From primary to secondary, enrolment falls by about{" "}
-                <b>{Math.round((pri.primary_girls + pri.primary_boys) / 2 - (sec.secondary_girls + sec.secondary_boys) / 2)} points</b>.
-                That drop is where the access leak grows.
+                Latest available secondary enrolment ({sec.year}). Girls are {sec.secondary_girls < sec.secondary_boys ? "behind boys" : "level with or ahead of boys"} by{" "}
+                <b>{Math.abs(Math.round((sec.secondary_boys - sec.secondary_girls) * 10) / 10)} points</b>.
               </p>
             )}
           </div>

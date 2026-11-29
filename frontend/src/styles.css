@@ -201,3 +201,10 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 .footer { background: var(--navy); color: #c9d3e0; padding-block: 40px; font-size: 0.9rem; }
 .footer .logo-word .edu { color: #fff; }
 .loading { padding: 80px 0; text-align: center; color: var(--muted); }
+
+/* Method page markdown */
+.prose { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
+.prose h2 { font-size: 1.4rem; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.prose h2:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.prose ul { margin: 0; padding-left: 1.3rem; display: grid; gap: 6px; }
+.prose strong { color: var(--ink); }

@@ -9,18 +9,21 @@ export default function Planner() {
   const [lifespan, setLifespan] = useState(4);
   const [picked, setPicked] = useState(null);
   const [plan, setPlan] = useState(null);
+  const [err, setErr] = useState(null);
 
   const candidates = all.data ? all.data.filter((c) => c.priority != null).slice(0, 20) : [];
   useEffect(() => { if (all.data && !picked) setPicked(candidates.slice(0, 6).map((c) => c.code)); }, [all.data]); // eslint-disable-line
 
   useEffect(() => {
     if (!picked) return;
-    getPlanner({ kits: Math.max(0, kits || 0), lifespan: Math.max(1, lifespan || 1), countries: picked }).then(setPlan);
+    getPlanner({ kits: Math.trunc(kits || 0), lifespan: Math.trunc(lifespan || 0), countries: picked })
+      .then((p) => { setPlan(p); setErr(null); })
+      .catch((e) => setErr(e.status === 422 ? "Kits must be a whole number above 0, and lifespan between 1 and 10 years." : `Could not plan: ${e.message}`));
   }, [kits, lifespan, picked]);
 
-  if (!all.data || !plan) return <Loading error={all.error} />;
+  if (!all.data || (!plan && !err)) return <Loading error={all.error} />;
   const toggle = (code) => setPicked((p) => (p.includes(code) ? p.filter((x) => x !== code) : [...p, code]));
-  const skipped = picked.filter((code) => !plan.allocation.find((a) => a.code === code));
+  const skipped = plan ? picked.filter((code) => !plan.allocation.find((a) => a.code === code)) : [];
 
   return (
     <>
@@ -56,6 +59,8 @@ export default function Planner() {
             </div>
           </div>
 
+          {err && <p className="note" role="alert">{err}</p>}
+          {plan && <>
           <StatPanel rows={[
             [compact(plan.totals.learner_years), "Learner-years served"],
             [compact(plan.totals.single_use_kits_saved), "Single-use kits not needed"],
@@ -64,14 +69,14 @@ export default function Planner() {
 
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Country</th><th className="r">Kits</th><th className="r">Learner-years</th><th className="r">Out of school</th><th>Focus</th></tr></thead>
+              <thead><tr><th>Country</th><th className="r">Kits</th><th className="r">Learner-years</th><th className="r">Priority</th><th>Focus</th></tr></thead>
               <tbody>
                 {plan.allocation.map((a) => (
                   <tr key={a.code}>
                     <td><Link to={`/country/${a.code}`}>{a.name}</Link></td>
                     <td className="r">{fmt(a.kits)}</td>
                     <td className="r">{compact(a.learner_years)}</td>
-                    <td className="r">{compact(a.out_of_school)} <span className="muted small">({a.out_of_school_year})</span></td>
+                    <td className="r">{all.data.find((c) => c.code === a.code)?.priority ?? "–"}</td>
                     <td><span style={{ color: a.focus === "Access" ? "var(--access)" : "var(--learning)", fontWeight: 600 }}>{a.focus}</span></td>
                   </tr>
                 ))}
@@ -82,6 +87,7 @@ export default function Planner() {
           {skipped.length > 0 && (
             <p className="note">Not allocated (no out-of-school count in our data): {skipped.map((c) => all.data.find((x) => x.code === c)?.name).join(", ")}.</p>
           )}
+          </>}
           <p className="small muted">One reusable kit serves one learner per school year for its lifespan. A single-use approach would need a new kit every year. Lifespan is your assumption, not measured data.</p>
         </div>
       </section>

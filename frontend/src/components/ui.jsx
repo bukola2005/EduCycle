@@ -9,10 +9,11 @@ export const compact = (n) =>
 // Severity scale: light blue (low) -> amber -> red (high). No green.
 export function sevColor(score) {
   if (score == null) return "#3b4b60";
+  // Scores are percentiles, so each band holds about a fifth of countries
   if (score < 20) return "var(--sev-1)";
-  if (score < 35) return "var(--sev-2)";
-  if (score < 50) return "var(--sev-3)";
-  if (score < 65) return "var(--sev-4)";
+  if (score < 40) return "var(--sev-2)";
+  if (score < 60) return "var(--sev-3)";
+  if (score < 80) return "var(--sev-4)";
   return "var(--sev-5)";
 }
 export const SEV_LEGEND = [

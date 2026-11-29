@@ -65,11 +65,11 @@ export default function MapPage() {
         <div className="grid-2" style={{ marginTop: 18 }}>
           <div className="stack">
             <h2 style={{ fontSize: "1.6rem" }}>Education leak map</h2>
-            <p style={{ color: "#bbb" }}>Where children miss out on school or on learning. Higher score, bigger leak.</p>
+            <p style={{ color: "#bbb" }}>Where children miss out on school or on learning. A score of 90 means worse than 90% of the countries we rank.</p>
             <StatPanel dark title="Worldwide" rows={[
               [compact(h.out_of_school_total), `Out of school (${h.out_of_school_year})`],
               [h.countries_analysed, "Countries analysed"],
-              [cs.data.filter((c) => c.priority >= 65).length, "High-priority countries"],
+              [cs.data.filter((c) => c.priority >= 80).length, "High-priority countries (score 80+)"],
             ]} />
           </div>
           <div className="stat-panel dark" style={{ padding: "8px 22px 14px" }}>
