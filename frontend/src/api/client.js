@@ -5,9 +5,11 @@
 // CORS rules), each call falls back to a built-in copy made from the same four CSVs
 // (data/make_mock.py), so the demo never breaks. `onSource` reports which one is in use.
 
-const API = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
+// In development the Vite proxy (vite.config.js) forwards /api to the backend, so use same-origin paths.
+const API = import.meta.env.DEV ? "" : import.meta.env.VITE_API_URL?.replace(/\/$/, "");
+const HAS_API = import.meta.env.DEV || !!API;
 
-let source = API ? "live" : "offline";
+let source = HAS_API ? "live" : "offline";
 const listeners = new Set();
 function setSource(s) { if (s !== source) { source = s; listeners.forEach((f) => f(s)); } }
 export function getSource() { return source; }
@@ -33,7 +35,7 @@ async function get(path) {
 
 // Try the live API; on a network failure (or a 5xx) use the offline copy instead.
 async function live(path, offline) {
-  if (!API || source === "offline-fallback") return offline();
+  if (!HAS_API || source === "offline-fallback") return offline();
   try {
     const data = await get(path);
     setSource("live");
@@ -121,4 +123,4 @@ export function naivePlan({ kits, lifespan, countries }) {
   return sharePlan(countries.map((c) => ({ c, w: 1, focus: focusOf(c) })), kits, lifespan);
 }
 
-export const usingMock = !API;
+export const usingMock = !HAS_API;
