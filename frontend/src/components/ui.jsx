@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import logoMark from "../assets/logo-mark.svg";
 import { MENU } from "../menu";
+import { getSource, onSource } from "../api/client";
 
 export const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("en-GB"));
 export const compact = (n) =>
@@ -200,11 +201,24 @@ export function Footer() {
           <Link to="/our-story">Our Story</Link>
           <Link to="/contact">Contact us</Link>
         </nav>
+        <SourceBadge />
         <p className="small muted" style={{ textAlign: "center" }}>
           Data: Our World in Data, from UNESCO Institute for Statistics, World Bank and OECD. 10Alytics Global Hackathon 2026, Education track.
         </p>
       </div>
     </footer>
+  );
+}
+
+function SourceBadge() {
+  const [s, setS] = useState(getSource());
+  useEffect(() => onSource(setS), []);
+  const live = s === "live";
+  return (
+    <p className="small muted" style={{ textAlign: "center" }}>
+      <span className="src-dot" style={{ background: live ? "var(--blue)" : "var(--sev-4)" }} />
+      {live ? "Live data from the EduCycle API" : "Showing the built-in copy of the data (the live API could not be reached)"}
+    </p>
   );
 }
 
