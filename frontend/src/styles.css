@@ -352,3 +352,51 @@ html.a11y-contrast a { text-decoration: underline; }
 html.a11y-contrast .slide-shade { background: rgba(0,0,0,.75); }
 html.a11y-pause *, html.a11y-pause *::before, html.a11y-pause *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- Full-screen map page (GigaMaps style) ---------- */
+.map-page { height: calc(100dvh - 84px); min-height: 520px; }
+.map-stage { position: relative; height: 100%; overflow: hidden; background: var(--map-sea); }
+.map-shell.fill { position: absolute; inset: 0; border: 0; border-radius: 0; }
+.map-shell.fill svg { width: 100%; height: 100%; }
+.map-top { position: absolute; z-index: 4; top: 16px; left: 396px; right: 16px; display: grid; gap: 10px; }
+.map-top .search { box-shadow: 0 4px 16px rgba(26,41,60,.12); }
+.map-top .chips { gap: 6px; }
+.map-top .chip { box-shadow: 0 2px 8px rgba(26,41,60,.08); }
+.chip.sm { padding: 6px 12px; font-size: 0.85rem; font-weight: 500; }
+.map-ctrls { position: absolute; z-index: 4; right: 16px; bottom: 96px; display: grid; gap: 10px; }
+.map-ctrls button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 1.5rem/1 var(--font-body); display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(26,41,60,.15); }
+.map-ctrls button:hover { color: var(--blue); }
+.map-legend { position: absolute; z-index: 3; left: 396px; bottom: 16px; background: var(--surface); border: 1px solid var(--line); padding: 8px 12px; border-radius: 10px; }
+
+.map-panel { position: absolute; z-index: 5; top: 16px; left: 16px; bottom: 16px; width: 364px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 28px rgba(26,41,60,.14); display: flex; flex-direction: column; }
+.panel-body { overflow-y: auto; padding: 20px; display: grid; gap: 16px; align-content: start; }
+.panel-body h2 { font-size: 1.5rem; font-weight: 500; }
+.sheet-handle { display: none; }
+.rank-btn { width: 100%; background: none; border: 0; border-top: 1px solid var(--line); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.rank-btn:hover .name { color: var(--blue); }
+
+.map-card { position: absolute; z-index: 6; width: 320px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 32px rgba(26,41,60,.22); padding: 18px; display: grid; gap: 10px; }
+.map-card h3 { font-size: 1.35rem; padding-right: 28px; }
+.map-card-x { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--bg-soft); color: var(--ink); font-size: 1.2rem; cursor: pointer; }
+.mini { display: grid; grid-template-columns: 4.6rem 1fr 2rem; gap: 8px; align-items: center; font-size: 0.88rem; }
+.mini-track { height: 8px; background: var(--bg-soft); border-radius: 4px; overflow: hidden; }
+.mini-track i { display: block; height: 100%; border-radius: 4px; }
+.mini b { text-align: right; color: var(--ink); }
+
+/* Phone: panel becomes a bottom sheet you pull up */
+@media (max-width: 899px) {
+  .map-top { left: 12px; right: 12px; top: 12px; }
+  .map-top .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .map-top .chips::-webkit-scrollbar { display: none; }
+  .map-top .chip { flex: none; }
+  .map-ctrls { right: 12px; bottom: auto; top: 46%; }
+  .map-ctrls button { width: 44px; height: 44px; }
+  .map-legend { left: 12px; bottom: 140px; font-size: 0.75rem; gap: 8px; }
+  .map-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 78%; border-radius: 20px 20px 0 0; border-bottom: 0;
+    transform: translateY(calc(100% - 124px)); transition: transform .28s ease; }
+  .map-panel.open { transform: translateY(0); }
+  .sheet-handle { display: grid; place-items: center; padding: 12px 0 4px; cursor: grab; touch-action: none; }
+  .sheet-handle span { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+  .panel-body { padding: 6px 18px 18px; }
+  .map-card { left: 12px; right: 12px; width: auto; bottom: 136px; max-height: 60%; overflow-y: auto; }
+}

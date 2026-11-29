@@ -15,4 +15,4 @@ Use photos you have the right to use (Canva Pro, Unsplash or your own). Landscap
 | story-nigeria.jpg | Data story card | Pupils in uniform, Nigeria |
 | story-india.jpg | Data story card | Classroom in South Asia |
 | cta-band.jpg | Wide banner near the bottom | Smiling pupil at a desk (wide shot) |
-| sdg-kit.jpg | "Every kit teaches SDG 12" card | Pupils in uniform (currently the same photo as story-nigeria) |
+| sdg-kit.jpg | "Every kit teaches SDG 12" card | Teacher talking with secondary pupils |
