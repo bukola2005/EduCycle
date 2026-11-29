@@ -27,7 +27,7 @@ export default function Planner() {
 
   return (
     <>
-      <section className="hero" style={{ paddingBlock: "48px 40px" }}>
+      <section className="hero tinted" style={{ paddingBlock: "48px 40px" }}>
         <div className="wrap stack">
           <p className="eyebrow">Kit Planner</p>
           <h1>Where should your <span className="hl">reusable kits</span> go?</h1>

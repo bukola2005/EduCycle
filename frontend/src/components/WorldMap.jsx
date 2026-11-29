@@ -26,7 +26,7 @@ function WorldMap({ countries, metric = "priority", onSelect, height = 460, inte
                     key={geo.rsmKey}
                     geography={geo}
                     fill={sevColor(score)}
-                    stroke="#5a6b80"
+                    stroke="var(--map-stroke)"
                     strokeWidth={0.4}
                     tabIndex={c && interactive ? 0 : -1}
                     aria-label={c ? `${c.name}: ${score ?? "no data"}` : geo.properties.name}
@@ -39,7 +39,7 @@ function WorldMap({ countries, metric = "priority", onSelect, height = 460, inte
                     onKeyDown={(e) => e.key === "Enter" && c && onSelect && onSelect(c.code)}
                     style={{
                       default: { outline: "none" },
-                      hover: { outline: "none", fill: c ? "#ffffff" : sevColor(score), cursor: c ? "pointer" : "default" },
+                      hover: { outline: "none", fill: c ? "var(--blue)" : sevColor(score), cursor: c ? "pointer" : "default" },
                       pressed: { outline: "none" },
                     }}
                   />

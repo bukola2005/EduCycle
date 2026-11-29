@@ -110,9 +110,9 @@ function OwidChart({ base, all }) {
         <div className="chart-box">
           <ResponsiveContainer>
             <LineChart data={rows} margin={{ top: 10, right: 90, bottom: 0, left: 0 }}>
-              <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#ddd" />
-              <XAxis dataKey="year" type="number" domain={["dataMin", "dataMax"]} tick={{ fontSize: 12, fill: "#666" }} tickLine={false} allowDecimals={false} />
-              <YAxis tick={{ fontSize: 12, fill: "#666" }} axisLine={false} tickLine={false} width={48}
+              <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--line)" />
+              <XAxis dataKey="year" type="number" domain={["dataMin", "dataMax"]} tick={{ fontSize: 12, fill: "var(--muted)" }} tickLine={false} allowDecimals={false} />
+              <YAxis tick={{ fontSize: 12, fill: "var(--muted)" }} axisLine={false} tickLine={false} width={48}
                 tickFormatter={(v) => (dataset === "oos" ? compact(v) : v)} />
               <Tooltip formatter={(v, code) => [dataset === "oos" ? fmt(v) : `${v}${ds.unit}`, lines.find((l) => l.code === code)?.name]} labelFormatter={(y) => y} />
               {lines.map((c, i) => (
@@ -160,7 +160,7 @@ export default function Country() {
 
   return (
     <>
-      <section className="hero" style={{ paddingBlock: "32px 40px" }}>
+      <section className="hero tinted" style={{ paddingBlock: "32px 40px" }}>
         <div className="wrap stack" style={{ gap: 20 }}>
           <select className="country-select" aria-label="Choose a country" value={code} onChange={(e) => nav(`/country/${e.target.value}`)}>
             {[...all.data].sort((a, b) => a.name.localeCompare(b.name)).map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}

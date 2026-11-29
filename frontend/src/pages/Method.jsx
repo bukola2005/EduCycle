@@ -7,7 +7,7 @@ export default function Method() {
   if (!m.data) return <Loading error={m.error} />;
   return (
     <>
-      <section className="hero" style={{ paddingBlock: "48px 32px" }}>
+      <section className="hero tinted" style={{ paddingBlock: "48px 32px" }}>
         <div className="wrap stack">
           <p className="eyebrow">Method</p>
           <h1>How the scores work</h1>
