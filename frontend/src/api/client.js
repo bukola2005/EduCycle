@@ -1,20 +1,47 @@
 // One place for all data loading.
-// If VITE_API_URL is set (e.g. http://127.0.0.1:8000), data comes from the FastAPI backend.
-// If not, the app uses mock data built from the real CSVs (data/make_mock.py),
-// so the frontend works before the backend is ready.
+//
+// Live data comes from the team's FastAPI backend (VITE_API_URL, set in frontend/.env).
+// If the API can't be reached (offline, server asleep, or blocked by the browser's
+// CORS rules), each call falls back to a built-in copy made from the same four CSVs
+// (data/make_mock.py), so the demo never breaks. `onSource` reports which one is in use.
 
 const API = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
 
-async function get(path, { text = false } = {}) {
-  const res = await fetch(`${API}${path}`);
+let source = API ? "live" : "offline";
+const listeners = new Set();
+function setSource(s) { if (s !== source) { source = s; listeners.forEach((f) => f(s)); } }
+export function getSource() { return source; }
+export function onSource(f) { listeners.add(f); return () => listeners.delete(f); }
+
+class ApiError extends Error {}
+
+async function get(path) {
+  let res;
+  try {
+    res = await fetch(`${API}${path}`);
+  } catch (e) {
+    throw Object.assign(new Error("API unreachable"), { network: true, cause: e });
+  }
   if (!res.ok) {
     let detail = `${res.status}`;
     try { const j = await res.json(); if (j.detail) detail = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); } catch { /* not JSON */ }
-    const err = new Error(detail);
-    err.status = res.status;
-    throw err;
+    throw Object.assign(new ApiError(detail), { status: res.status });
   }
-  return text ? res.text() : res.json();
+  const type = res.headers.get("content-type") || "";
+  return type.includes("json") ? res.json() : res.text();
+}
+
+// Try the live API; on a network failure (or a 5xx) use the offline copy instead.
+async function live(path, offline) {
+  if (!API || source === "offline-fallback") return offline();
+  try {
+    const data = await get(path);
+    setSource("live");
+    return data;
+  } catch (e) {
+    if (e.network || e.status >= 500) { setSource("offline-fallback"); return offline(); }
+    throw e; // 404 / 422 are real answers
+  }
 }
 
 let detailsCache = null;
@@ -23,55 +50,75 @@ async function mockDetails() {
   return detailsCache;
 }
 
-export async function getOverview() {
-  if (API) return get("/api/overview/");
-  return (await import("../mock/overview.json")).default;
+export function getOverview() {
+  return live("/api/overview/", async () => (await import("../mock/overview.json")).default);
 }
 
-export async function getCountries() {
-  if (API) return get("/api/countries/");
-  return (await import("../mock/countries.json")).default;
+let countriesCache = null;
+export function getCountries() {
+  if (!countriesCache) {
+    countriesCache = live("/api/countries/", async () => (await import("../mock/countries.json")).default);
+    countriesCache.catch(() => { countriesCache = null; });
+  }
+  return countriesCache;
 }
 
-export async function getCountry(code) {
+const detailCache = new Map();
+export function getCountry(code) {
   const c = String(code).toUpperCase();
-  if (API) return get(`/api/countries/${c}/`);
-  const d = await mockDetails();
-  if (!d[c]) { const err = new Error("Country not found"); err.status = 404; throw err; }
-  return d[c];
+  if (!detailCache.has(c)) {
+    const p = live(`/api/countries/${c}/`, async () => {
+      const d = await mockDetails();
+      if (!d[c]) throw Object.assign(new Error("Country not found"), { status: 404 });
+      return d[c];
+    });
+    p.catch(() => detailCache.delete(c));
+    detailCache.set(c, p);
+  }
+  return detailCache.get(c);
 }
 
-// Returns markdown text
+// Returns markdown text. The API sends JSON with a `markdown` field; older versions sent plain text.
 export async function getMethod() {
-  if (API) return get("/api/method/", { text: true });
-  return (await import("../mock/method.md?raw")).default;
+  const m = await live("/api/method/", async () => (await import("../mock/method.md?raw")).default);
+  return typeof m === "string" ? m : m.markdown || JSON.stringify(m, null, 2);
 }
 
-// Mirrors GET /api/planner/?kits=&lifespan=&countries=
-export async function getPlanner({ kits, lifespan, countries }) {
-  if (API) {
-    const q = new URLSearchParams({ kits, lifespan });
-    if (countries?.length) q.set("countries", countries.join(","));
-    return get(`/api/planner/?${q}`);
-  }
+function validate(kits, lifespan) {
   if (!Number.isInteger(kits) || kits <= 0 || !Number.isInteger(lifespan) || lifespan < 1 || lifespan > 10) {
-    const err = new Error("kits must be a whole number above 0 and lifespan 1 to 10"); err.status = 422; throw err;
+    throw Object.assign(new Error("kits must be a whole number above 0 and lifespan 1 to 10"), { status: 422 });
   }
-  const d = await mockDetails();
-  const rows = countries.map((code) => d[code]).filter((c) => c && c.metrics.out_of_school)
-    .map((c) => ({ c, w: c.priority * c.metrics.out_of_school.total }));
+}
+
+// Same formula as the backend: kits shared by priority, largest-remainder rounding.
+function sharePlan(rows, kits, lifespan) {
   const W = rows.reduce((s, r) => s + r.w, 0);
-  // Largest-remainder rounding so the allocation sums exactly to `kits`
   const exact = rows.map((r) => (W ? (r.w / W) * kits : 0));
   const base = exact.map(Math.floor);
   let left = W ? kits - base.reduce((a, b) => a + b, 0) : 0;
   exact.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { base[i]++; left--; } });
-  const allocation = rows.map(({ c }, i) => ({
-    code: c.code, name: c.name, kits: base[i], learner_years: base[i] * lifespan,
-    focus: c.access_score >= c.learning_score ? "Access" : "Learning",
-  })).sort((a, b) => b.kits - a.kits);
+  const allocation = rows.map((r, i) => ({ code: r.c.code, name: r.c.name, kits: base[i], learner_years: base[i] * lifespan, focus: r.focus }))
+    .sort((a, b) => b.kits - a.kits);
   const total = allocation.reduce((s, a) => s + a.kits, 0);
   return { totals: { kits: total, learner_years: total * lifespan, single_use_kits_saved: total * (lifespan - 1) }, allocation };
+}
+const focusOf = (c) => ((c.access_score ?? -1) >= (c.learning_score ?? -1) ? "Access" : "Learning");
+
+// GET /api/planner/?kits=&lifespan=&countries=
+export async function getPlanner({ kits, lifespan, countries }) {
+  validate(kits, lifespan);
+  const q = new URLSearchParams({ kits, lifespan });
+  if (countries?.length) q.set("countries", countries.join(","));
+  return live(`/api/planner/?${q}`, async () => {
+    const all = await getCountries();
+    const rows = all.filter((c) => !countries?.length || countries.includes(c.code)).map((c) => ({ c, w: c.priority, focus: focusOf(c) }));
+    return sharePlan(rows, kits, lifespan);
+  });
+}
+
+// The "naive" plan: the same kits split equally, the usual default. Computed here only for comparison.
+export function naivePlan({ kits, lifespan, countries }) {
+  return sharePlan(countries.map((c) => ({ c, w: 1, focus: focusOf(c) })), kits, lifespan);
 }
 
 export const usingMock = !API;

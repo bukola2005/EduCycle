@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getCountries, getCountry, getOverview } from "../api/client";
 import { compact, Loading, Photo, useLoad } from "../components/ui";
+import Blindspots from "../components/Blindspots";
 
 /* Giga-style content page: section picker, big title, intro, photo, then sections. */
 function InfoPage({ group, title, intro, photo, children }) {
@@ -107,6 +108,7 @@ export function OurData() {
       {ov.data && <p>Together they let us rank <strong>{ov.data.headline.countries_analysed} countries</strong> on both leaks.</p>}
       <h2>Gaps we found</h2>
       <p>Some countries have no out-of-school count at all, including Nigeria, China and Pakistan. We show these gaps openly, because a gap is a reason to collect data before spending money.</p>
+      <Blindspots top={40} title="High-priority countries with missing data" />
       <div><Link to="/method" className="btn">Read the full method</Link></div>
     </InfoPage>
   );
