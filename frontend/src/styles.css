@@ -209,9 +209,15 @@ img { max-width: 100%; display: block; }
 .pillar { display: grid; gap: 12px; }
 .pillar svg { width: 72px; height: 72px; }
 .pillar h3 { font-size: 1.8rem; font-weight: 600; }
-.wide-card { background: var(--bg); border-radius: 24px; padding: 36px; display: grid; gap: 20px; grid-template-columns: auto 1fr; align-items: start; }
+.wide-card { background: var(--bg); border-radius: 24px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
 .section.soft .wide-card { background: color-mix(in srgb, var(--line) 55%, var(--bg-soft)); }
-@media (max-width: 640px) { .wide-card { grid-template-columns: 1fr; padding: 26px; } }
+.wide-card .wide-photo { border-radius: 0; height: 100%; min-height: 280px; }
+.wide-card > .stack { padding: 40px; }
+@media (max-width: 640px) {
+  .wide-card { grid-template-columns: 1fr; }
+  .wide-card .wide-photo { min-height: 0; aspect-ratio: 16 / 10; }
+  .wide-card > .stack { padding: 24px 26px 30px; }
+}
 
 /* CTA band with photo */
 .cta-photo { aspect-ratio: 2 / 1; max-height: 420px; width: 100%; border-radius: 0; }

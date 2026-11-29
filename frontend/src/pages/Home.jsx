@@ -137,7 +137,7 @@ export default function Home() {
             <div className="pillar"><PillarIcon kind="allocate" /><h3>Allocate</h3><p>Split a fixed stock of reusable kits to reach the most learners, and count the single-use kits saved.</p></div>
           </div>
           <div className="wide-card">
-            <PillarIcon kind="sdg" />
+            <Photo name="sdg-kit" alt="Pupils in school uniform walking to class" className="wide-photo" />
             <div className="stack" style={{ gap: 10 }}>
               <h3 style={{ fontSize: "1.8rem", fontWeight: 600 }}>Every kit teaches SDG 12</h3>
               <p>Each reusable kit carries a short lesson on reducing waste, reuse and repair, so the materials teach the habit they model.</p>
