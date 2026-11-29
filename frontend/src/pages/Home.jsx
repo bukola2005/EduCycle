@@ -228,7 +228,7 @@ export default function Home() {
               </Link>
             ))}
           </div>
-          <div className="center stack"><Link to="/map" className="btn">Explore more countries</Link></div>
+          <div className="center stack"><Link to="/stories" className="btn">Read more stories</Link></div>
         </div>
       </section>
 

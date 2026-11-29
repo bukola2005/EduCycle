@@ -7,10 +7,11 @@ import MapPage from "./pages/MapPage";
 import Country from "./pages/Country";
 import Planner from "./pages/Planner";
 import Method from "./pages/Method";
+import { Contact, Faq, Governments, HowWeWork, OurData, OurStory, Partners, Solutions, Stories } from "./pages/Info";
 
 export default function App() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => { if (!window.location.hash) window.scrollTo(0, 0); }, [pathname]);
   return (
     <>
       <Header />
@@ -21,6 +22,15 @@ export default function App() {
           <Route path="/country/:code" element={<Country />} />
           <Route path="/planner" element={<Planner />} />
           <Route path="/method" element={<Method />} />
+          <Route path="/how-we-work" element={<HowWeWork />} />
+          <Route path="/solutions" element={<Solutions />} />
+          <Route path="/our-story" element={<OurStory />} />
+          <Route path="/our-data" element={<OurData />} />
+          <Route path="/governments" element={<Governments />} />
+          <Route path="/partners" element={<Partners />} />
+          <Route path="/stories" element={<Stories />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

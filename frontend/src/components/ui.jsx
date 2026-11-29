@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import logoMark from "../assets/logo-mark.svg";
+import { MENU } from "../menu";
 
 export const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("en-GB"));
 export const compact = (n) =>
@@ -87,6 +88,45 @@ const LINKS = [
   ["/method", "Method"],
 ];
 
+function MenuSheet({ onClose }) {
+  const [openIdx, setOpenIdx] = useState(0);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const esc = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
+  }, [onClose]);
+  return (
+    <div className="mobile-menu" role="dialog" aria-label="Menu">
+      <button className="close" aria-label="Close menu" onClick={onClose}>×</button>
+      <div className="menu-scroll">
+        {MENU.map((sec, i) => sec.to ? (
+          <Link key={sec.label} to={sec.to} className="menu-sec" onClick={onClose}>{sec.label}</Link>
+        ) : (
+          <div key={sec.label} className={`menu-group ${openIdx === i ? "open" : ""}`}>
+            <button className={`menu-sec ${sec.items.some((x) => x.to.split("#")[0] === pathname) ? "here" : ""}`}
+              aria-expanded={openIdx === i} onClick={() => setOpenIdx(openIdx === i ? -1 : i)}>
+              {sec.label}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            {openIdx === i && (
+              <div className="menu-items">
+                {sec.items.map((it) => (
+                  <Link key={it.label} to={it.to} className={it.heading ? "head" : ""} onClick={onClose}>{it.label}</Link>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="bottom">
+        <Link to="/map" className="btn solid" onClick={onClose}>Open the Leak Map</Link>
+      </div>
+    </div>
+  );
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -107,24 +147,12 @@ export function Header() {
           <Link to="/map" className="icon-btn" aria-label="Search countries">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           </Link>
-          <button className="icon-btn menu-btn" aria-label="Open menu" onClick={() => setOpen(true)}>
+          <button className="icon-btn menu-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
             <span /><span />
           </button>
         </div>
       </div>
-      {open && (
-        <div className="mobile-menu" role="dialog" aria-label="Menu">
-          <button className="close" aria-label="Close menu" onClick={() => setOpen(false)}>×</button>
-          {LINKS.map(([to, label]) => (
-            <Link key={to} to={to} className="item" onClick={() => setOpen(false)}>
-              {label} <span aria-hidden="true">›</span>
-            </Link>
-          ))}
-          <div className="bottom">
-            <Link to="/map" className="btn solid" onClick={() => setOpen(false)}>Open the map</Link>
-          </div>
-        </div>
-      )}
+      {open && <MenuSheet onClose={() => setOpen(false)} />}
     </header>
   );
 }
@@ -168,7 +196,9 @@ export function Footer() {
           <Link to="/map">Map</Link>
           <Link to="/planner">Kit Planner</Link>
           <Link to="/method">Method</Link>
-          <Link to="/method">FAQ</Link>
+          <Link to="/faq">FAQ</Link>
+          <Link to="/our-story">Our Story</Link>
+          <Link to="/contact">Contact us</Link>
         </nav>
         <p className="small muted" style={{ textAlign: "center" }}>
           Data: Our World in Data, from UNESCO Institute for Statistics, World Bank and OECD. 10Alytics Global Hackathon 2026, Education track.

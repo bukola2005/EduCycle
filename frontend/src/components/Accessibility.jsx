@@ -15,7 +15,9 @@ const OPTIONS = [
   ["lineheight", "Line Height", <svg {...S}><path d="M5 4v16M3 6l2-2 2 2M3 18l2 2 2-2M10 6h11M10 10h11M10 14h11M10 18h11" /></svg>],
   ["align", "Text Align", <svg {...S}><path d="M4 6h16M4 10h11M4 14h16M4 18h11" /></svg>],
   ["saturation", "Saturation", <svg {...S}><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" /><path d="M12 3v17" /></svg>],
+  ["structure", "Page Structure", <svg {...S}><path d="M12 3 3 8l9 5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5" /></svg>],
 ];
+const PANEL_ONLY = ["read", "structure"];
 
 function load() {
   try { return JSON.parse(localStorage.getItem("ec-a11y")) || {}; } catch { return {}; }
@@ -27,8 +29,8 @@ export default function Accessibility() {
 
   useEffect(() => {
     const root = document.documentElement;
-    OPTIONS.forEach(([k]) => k !== "read" && root.classList.toggle(`a11y-${k}`, !!on[k]));
-    try { localStorage.setItem("ec-a11y", JSON.stringify({ ...on, read: false })); } catch { /* storage blocked */ }
+    OPTIONS.forEach(([k]) => !PANEL_ONLY.includes(k) && root.classList.toggle(`a11y-${k}`, !!on[k]));
+    try { localStorage.setItem("ec-a11y", JSON.stringify({ ...on, read: false, structure: false })); } catch { /* storage blocked */ }
   }, [on]);
 
   useEffect(() => {
@@ -51,6 +53,13 @@ export default function Accessibility() {
       return;
     }
     setOn((o) => ({ ...o, [k]: !o[k] }));
+  }
+
+  function headings() {
+    return [...document.querySelectorAll("main h1, main h2, main h3")].map((h, i) => {
+      if (!h.id) h.id = `section-${i}`;
+      return { id: h.id, text: h.textContent, level: Number(h.tagName[1]) };
+    });
   }
 
   function reset() {
@@ -77,6 +86,17 @@ export default function Accessibility() {
                 </button>
               ))}
             </div>
+            {on.structure && (
+              <nav className="a11y-outline" aria-label="Page structure">
+                <b>Headings on this page</b>
+                {headings().map((h) => (
+                  <a key={h.id} href={`#${h.id}`} style={{ paddingLeft: (h.level - 1) * 14 }}
+                    onClick={(e) => { e.preventDefault(); document.getElementById(h.id)?.scrollIntoView({ behavior: "smooth" }); setOpen(false); }}>
+                    {h.text}
+                  </a>
+                ))}
+              </nav>
+            )}
             <button className="btn solid a11y-reset" onClick={reset}>↻ Reset All Accessibility Settings</button>
           </div>
         </div>
